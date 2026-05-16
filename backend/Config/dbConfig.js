@@ -7,7 +7,7 @@ const connectDB = async () => {
         const conn = await mongoose.connect(process.env.MONGO_URI);
 
         console.log(`MongoDB Connected: ${conn.connection.host}`);
-    } 
+    }
     catch (error) {
         console.log(error);
         process.exit(1);
@@ -114,33 +114,37 @@ sudo nano /etc/nginx/sites-available/default
 14. PASTE THIS
 server {
 
-    listen 80;
+listen 80;
 
-    server_name _;
+server_name _;
 
-    root /home/azureuser/PROJECT_NAME/frontend/dist;
+location / {
 
-    index index.html;
+    proxy_pass http://localhost:3000;
 
-    location / {
+    proxy_http_version 1.1;
 
-        try_files $uri /index.html;
+    proxy_set_header Upgrade $http_upgrade;
 
-    }
+    proxy_set_header Connection "upgrade";
 
-    location /api/ {
+    proxy_set_header Host $host;
 
-        proxy_pass http://localhost:5000/;
+}
 
-        proxy_http_version 1.1;
+location /api/ {
 
-        proxy_set_header Upgrade $http_upgrade;
+    proxy_pass http://localhost:5000/;
 
-        proxy_set_header Connection "upgrade";
+    proxy_http_version 1.1;
 
-        proxy_set_header Host $host;
+    proxy_set_header Upgrade $http_upgrade;
 
-    }
+    proxy_set_header Connection "upgrade";
+
+    proxy_set_header Host $host;
+
+}
 
 }
 
